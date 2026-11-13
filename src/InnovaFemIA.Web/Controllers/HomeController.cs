@@ -15,7 +15,9 @@ public class HomeController : Controller
 
     public IActionResult Index()
     {
-        return RedirectToAction("Index", "Chatbot");
+        var pathBase = InnovaFemIA.Web.Features.Admin.Controllers.AdminController.ResolvePathBase(HttpContext);
+        var target = string.IsNullOrEmpty(pathBase) ? "/chatbot" : $"{pathBase}/chatbot";
+        return Redirect(target);
     }
 
     public IActionResult Privacy()
