@@ -15,7 +15,9 @@ public class HomeController : Controller
 
     public IActionResult Index()
     {
-        return RedirectToAction("Index", "Biocomercio");
+        var pathBase = InnovaFemIA.Web.Features.Admin.Controllers.AdminController.ResolvePathBase(HttpContext);
+        var target = string.IsNullOrEmpty(pathBase) ? "/biocomercio" : $"{pathBase}/biocomercio";
+        return Redirect(target);
     }
 
     public IActionResult Privacy()

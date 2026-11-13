@@ -27,12 +27,15 @@ public class BiocomercioController : Controller
     [AllowAnonymous]
     public IActionResult Login(string? returnUrl = null)
     {
+        var pathBase = InnovaFemIA.Web.Features.Admin.Controllers.AdminController.ResolvePathBase(HttpContext);
         if (User.Identity?.IsAuthenticated == true && User.HasClaim(c => c.Type == ClaimTypes.Role && c.Value == "Familia"))
         {
-            return RedirectToAction("Index");
+            var targetIndex = string.IsNullOrEmpty(pathBase) ? "/biocomercio/index" : $"{pathBase}/biocomercio/index";
+            return Redirect(targetIndex);
         }
 
         ViewBag.ReturnUrl = returnUrl;
+        ViewBag.PathBase = pathBase;
         return View("~/Views/Biocomercio/Login.cshtml");
     }
 
@@ -41,10 +44,12 @@ public class BiocomercioController : Controller
     [IgnoreAntiforgeryToken]
     public async Task<IActionResult> Login(string usuario, string contrasena, string? returnUrl = null)
     {
+        var pathBase = InnovaFemIA.Web.Features.Admin.Controllers.AdminController.ResolvePathBase(HttpContext);
         if (string.IsNullOrWhiteSpace(usuario) || string.IsNullOrWhiteSpace(contrasena))
         {
             ViewBag.Error = "Usuario y contraseña son requeridos.";
             ViewBag.ReturnUrl = returnUrl;
+            ViewBag.PathBase = pathBase;
             return View("~/Views/Biocomercio/Login.cshtml");
         }
 
@@ -54,6 +59,7 @@ public class BiocomercioController : Controller
         {
             ViewBag.Error = result.Error;
             ViewBag.ReturnUrl = returnUrl;
+            ViewBag.PathBase = pathBase;
             return View("~/Views/Biocomercio/Login.cshtml");
         }
 
@@ -77,10 +83,15 @@ public class BiocomercioController : Controller
 
         if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
         {
+            if (!string.IsNullOrEmpty(pathBase) && !returnUrl.StartsWith(pathBase, StringComparison.OrdinalIgnoreCase))
+            {
+                returnUrl = pathBase.TrimEnd('/') + "/" + returnUrl.TrimStart('/');
+            }
             return Redirect(returnUrl);
         }
 
-        return RedirectToAction("Index");
+        var defaultIndex = string.IsNullOrEmpty(pathBase) ? "/biocomercio/index" : $"{pathBase}/biocomercio/index";
+        return Redirect(defaultIndex);
     }
 
     [HttpGet("logout")]
@@ -88,8 +99,10 @@ public class BiocomercioController : Controller
     [Authorize(AuthenticationSchemes = "InnovaFemIA.Familia")]
     public async Task<IActionResult> Logout()
     {
+        var pathBase = InnovaFemIA.Web.Features.Admin.Controllers.AdminController.ResolvePathBase(HttpContext);
         await HttpContext.SignOutAsync("InnovaFemIA.Familia");
-        return RedirectToAction("Login");
+        var loginUrl = string.IsNullOrEmpty(pathBase) ? "/biocomercio/login" : $"{pathBase}/biocomercio/login";
+        return Redirect(loginUrl);
     }
 
     [HttpGet("acceso-denegado")]
@@ -127,7 +140,9 @@ public class BiocomercioController : Controller
         
         if (!result.IsSuccess)
         {
-            return RedirectToAction("Index");
+            var pathBase = InnovaFemIA.Web.Features.Admin.Controllers.AdminController.ResolvePathBase(HttpContext);
+            var indexUrl = string.IsNullOrEmpty(pathBase) ? "/biocomercio/index" : $"{pathBase}/biocomercio/index";
+            return Redirect(indexUrl);
         }
 
         return View("~/Views/Biocomercio/MiStock.cshtml", result.Value);
@@ -150,7 +165,9 @@ public class BiocomercioController : Controller
             TempData["Error"] = "Ocurrió un error al actualizar el stock";
         }
 
-        return RedirectToAction("MiStock");
+        var pathBase = InnovaFemIA.Web.Features.Admin.Controllers.AdminController.ResolvePathBase(HttpContext);
+        var targetStock = string.IsNullOrEmpty(pathBase) ? "/biocomercio/mi-stock" : $"{pathBase}/biocomercio/mi-stock";
+        return Redirect(targetStock);
     }
 
     [HttpGet("deteccion-enfermedades")]
