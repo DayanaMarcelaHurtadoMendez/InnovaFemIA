@@ -61,5 +61,42 @@
             }
             return origFetch.call(this, resource, init);
         };
+
+        // Intercepción preventiva de formularios para proxies inversos (ej. Docker Flow Proxy)
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (form && form.action) {
+                try {
+                    var parsed = new URL(form.action, window.location.origin);
+                    if (parsed.origin === window.location.origin && parsed.pathname.startsWith('/') && !parsed.pathname.startsWith(base + '/') && parsed.pathname !== base) {
+                        form.action = parsed.origin + base + parsed.pathname + parsed.search + parsed.hash;
+                    }
+                } catch (err) { }
+            }
+        }, true);
+
+        // Sanitización en DOM para links y formularios existentes
+        function sanitizeLinksAndForms() {
+            var forms = document.querySelectorAll('form[action]');
+            forms.forEach(function (f) {
+                var act = f.getAttribute('action');
+                if (act && act.startsWith('/') && !act.startsWith('//') && !act.startsWith(base + '/') && act !== base) {
+                    f.setAttribute('action', base + act);
+                }
+            });
+            var links = document.querySelectorAll('a[href]');
+            links.forEach(function (a) {
+                var href = a.getAttribute('href');
+                if (href && href.startsWith('/') && !href.startsWith('//') && !href.startsWith(base + '/') && href !== base) {
+                    a.setAttribute('href', base + href);
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', sanitizeLinksAndForms);
+        } else {
+            sanitizeLinksAndForms();
+        }
     }
 })();

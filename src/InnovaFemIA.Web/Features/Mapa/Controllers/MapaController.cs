@@ -71,7 +71,9 @@ public class MapaController : Controller
             ? "Sincronización con DANE SIPSA completada con éxito."
             : "No se pudo sincronizar en vivo con el DANE. Se mantuvieron los datos oficiales de contingencia.";
 
-        return RedirectToAction(nameof(Precios));
+        var pathBase = InnovaFemIA.Web.Features.Admin.Controllers.AdminController.ResolvePathBase(HttpContext);
+        var targetPrecios = string.IsNullOrEmpty(pathBase) ? "/mapa/precios" : $"{pathBase}/mapa/precios";
+        return Redirect(targetPrecios);
     }
 
     /// <summary>Pantalla — Calendario Lunar Agrícola de Caldono, Cauca.</summary>
