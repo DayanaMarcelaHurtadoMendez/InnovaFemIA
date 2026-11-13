@@ -536,7 +536,7 @@
                     </div>
 
                     <div class="pt-2 flex flex-wrap gap-2">
-                        <a href="/mapa/lunar" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1 shadow-sm">
+                        <a href="${(window.__PATH_BASE__ || '')}/mapa/lunar" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs flex items-center gap-1 shadow-sm">
                             <span>📖</span> Ver Calendario Completo del Mes
                         </a>
                         <button onclick="iniciarFlujoCultivos()" class="px-3.5 py-2 bg-emerald-100 hover:bg-emerald-200 text-verde font-bold rounded-xl text-xs">
@@ -554,7 +554,7 @@
         } catch (err) {
             console.error(err);
             agregarBurbujaBot(`
-                <p class="text-xs text-gray-700">No se pudo consultar el cálculo lunar en este momento. Puedes ingresar directamente a la sección de <a href="/mapa/lunar" class="text-indigo-600 font-bold underline">Calendario Lunar</a>.</p>
+                <p class="text-xs text-gray-700">No se pudo consultar el cálculo lunar en este momento. Puedes ingresar directamente a la sección de <a href="${(window.__PATH_BASE__ || '')}/mapa/lunar" class="text-indigo-600 font-bold underline">Calendario Lunar</a>.</p>
                 <div class="pt-2">
                     <button onclick="reiniciarChat()" class="px-3 py-1.5 bg-gray-100 text-gray-800 font-bold rounded-xl text-xs">🔄 Volver</button>
                 </div>

@@ -50,7 +50,9 @@ public class ChatbotController : Controller
         if (!result.IsSuccess || result.Value == null)
         {
             TempData["Error"] = "La lección solicitada no existe o no está disponible.";
-            return RedirectToAction("Lecciones");
+            var pathBase = InnovaFemIA.Web.Features.Admin.Controllers.AdminController.ResolvePathBase(HttpContext);
+            var targetLecciones = string.IsNullOrEmpty(pathBase) ? "/chatbot/lecciones" : $"{pathBase}/chatbot/lecciones";
+            return Redirect(targetLecciones);
         }
 
         return View("~/Views/Chatbot/LeccionDetalle.cshtml", result.Value);
